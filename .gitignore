@@ -1,0 +1,24 @@
+# --- Windows ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- macOS ---
+.DS_Store
+
+# --- 編輯器 / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- 本機工具設定（不屬於部署內容）---
+.claude/
+
+# --- 暫存 / 記錄檔 ---
+*.log
+*.tmp
+~$*
+node_modules/
+npm-debug.log*

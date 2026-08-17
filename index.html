@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>產品上市流程代辦事項</title>
+<meta name="description" content="產品上市流程的階段式代辦清單，資料保存在瀏覽器 localStorage。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-header__inner">
+    <div class="app-header__title">
+      <h1>產品上市流程代辦事項</h1>
+      <p class="app-header__sub" id="summary">載入中…</p>
+    </div>
+
+    <div class="app-header__tools">
+      <div class="global-progress">
+        <span class="global-progress__label" id="global-label">0 / 0 · 0%</span>
+        <div class="progress" role="progressbar" aria-label="總進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="global-progress">
+          <div class="progress__bar" id="global-bar"></div>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" id="add-workflow">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>新增流程</span>
+      </button>
+
+      <div class="menu">
+        <button class="icon-btn" id="menu-btn" aria-label="更多選項" aria-haspopup="true" aria-expanded="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>
+        </button>
+        <div class="menu__panel" id="menu-panel" role="menu" hidden>
+          <button class="menu__item menu__item--danger" id="reset-all" role="menuitem">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11A8 8 0 1 0 8.5 18.4"/><path d="M20 5v6h-6"/></svg>
+            重設為預設流程
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="banner" id="storage-warning" hidden>
+  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/></svg>
+  <span>目前無法寫入瀏覽器儲存空間，這次的變更在關閉頁面後會遺失。</span>
+</div>
+
+<main class="board" id="board"></main>
+
+<!-- 流程 Card -->
+<template id="tpl-workflow">
+  <section class="card workflow">
+    <header class="workflow__head">
+      <button class="collapse-btn" data-act="collapse" aria-expanded="true" aria-label="收合流程">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <h2 class="workflow__name" title="雙擊可修改名稱"></h2>
+      <div class="workflow__actions">
+        <button class="icon-btn" data-act="rename" aria-label="修改流程名稱">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l4 4"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--danger" data-act="delete-workflow" aria-label="刪除流程">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M9 7V4h6v3"/><path d="M5.5 7l.9 12.1A2 2 0 0 0 8.4 21h7.2a2 2 0 0 0 2-1.9L18.5 7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workflow__meta">
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress__bar"></div>
+      </div>
+      <span class="workflow__count"></span>
+    </div>
+
+    <div class="workflow__body">
+      <ul class="tasks"></ul>
+      <p class="empty-tasks" hidden>尚無代辦事項</p>
+      <div class="workflow__foot"></div>
+    </div>
+  </section>
+</template>
+
+<!-- 代辦事項 -->
+<template id="tpl-task">
+  <li class="task">
+    <label class="task__main">
+      <input type="checkbox" class="checkbox">
+      <span class="task__text">
+        <span class="task__title" title="雙擊可修改"></span>
+        <span class="task__en" hidden></span>
+      </span>
+    </label>
+    <div class="task__actions">
+      <button class="icon-btn icon-btn--sm" data-act="edit-task" aria-label="修改事項">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l4 4"/></svg>
+      </button>
+      <button class="icon-btn icon-btn--sm icon-btn--danger" data-act="delete-task" aria-label="刪除事項">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M9 7V4h6v3"/><path d="M5.5 7l.9 12.1A2 2 0 0 0 8.4 21h7.2a2 2 0 0 0 2-1.9L18.5 7"/></svg>
+      </button>
+    </div>
+  </li>
+</template>
+
+<!-- 新增代辦事項按鈕 -->
+<template id="tpl-add-task">
+  <button class="add-task-btn" data-act="add-task">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    新增代辦事項
+  </button>
+</template>
+
+<!-- 新增流程虛線卡 -->
+<template id="tpl-ghost">
+  <button class="ghost-card" data-act="add-workflow">
+    <svg class="ico ico--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    新增流程
+  </button>
+</template>
+
+<!-- 沒有任何流程時 -->
+<template id="tpl-empty-board">
+  <div class="empty-board">
+    <h2>目前沒有任何流程</h2>
+    <p>新增一個流程階段，或還原成三個預設流程。</p>
+    <div class="empty-board__actions">
+      <button class="btn btn--primary" data-act="add-workflow">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        新增流程
+      </button>
+      <button class="btn" data-act="reset">重設為預設流程</button>
+    </div>
+  </div>
+</template>
+
+<dialog class="dialog" id="dialog">
+  <form class="dialog__card" id="dialog-form">
+    <h2 class="dialog__title" id="dialog-title"></h2>
+    <p class="dialog__desc" id="dialog-desc"></p>
+    <div class="dialog__field" id="dialog-field" hidden>
+      <input class="input" id="dialog-input" maxlength="40" autocomplete="off">
+      <p class="dialog__error" id="dialog-error" hidden>請輸入流程名稱</p>
+    </div>
+    <footer class="dialog__foot">
+      <button type="button" class="btn" id="dialog-cancel">取消</button>
+      <button type="submit" class="btn btn--primary" id="dialog-confirm">確定</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
